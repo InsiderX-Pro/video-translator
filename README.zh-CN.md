@@ -62,6 +62,26 @@ API Key 在 `https://luoji.cn/studio/api-keys` 创建。缺少或无效时引导
 - `show`：是否显示字幕，默认 `false`
 - `bilingual`：是否双语字幕，默认 `false`
 
+## 背景知识
+
+用 `backgroundKnowledge` 说明人物关系、剧情背景或指定专名译法。文件上传和 JSON 请求都支持这个可选字符串，也可以写成 `background_knowledge`，两个字段名只选一个。不传或留空时沿用原来的翻译方式。
+
+请显式选择 `model=normal` 或 `model=pro`。省略模型时默认使用 `podcast`，传入非空背景会返回 HTTP 400。
+
+汉字、日文假名和韩文音节各计 1，其他连续字母和数字按词计，合计最多 1000。原文最多 8000 个 UTF-16 单元，Pro 另限 2000 个 Unicode 码点。超限返回 HTTP 400。
+
+先设置环境变量 `VIDEO_TRANSLATE_SERVICE_API_KEY`，再把 `input.mp4` 换成你的视频。下面的请求将中文译为英文，烧录英文字幕，并指定人名和项目名的译法。要保留原声音色，只需把 `model=normal` 改成 `model=pro`。
+
+```bash
+curl -X POST "https://audiox-api-global.luoji.cn/video-trans/orchestrate" \
+  -H "Authorization: Bearer ${VIDEO_TRANSLATE_SERVICE_API_KEY}" \
+  -F "video=@input.mp4" -F "model=normal" \
+  -F "sourceLanguage=zh" -F "targetLanguage=en" -F "show=true" \
+  --form-string 'backgroundKnowledge=小雨是人名，统一译为 Iris。星河计划统一译为 Project Aurora。'
+```
+
+提交后用返回的 `job_id` [查询任务状态](references/api-contract.md#get-video-transjobsjob_id)。如果视频有公开链接，可参考 [JSON 请求示例](references/api-contract.md#translation-context)。
+
 ## 语言规则
 
 语言一律转成 ISO 639-1 代码：中文 `zh`、英文 `en`、韩语 `ko`、日语 `ja`、法语 `fr`、俄语 `ru`、西班牙语 `es`、德语 `de`、泰语 `th`、越南语 `vi`、老挝语 `lo`。

@@ -60,6 +60,26 @@ The skill uses this key as:
 - When the user wants a target language `podcast` cannot do (French, Thai, Vietnamese, Lao…), use `model=normal` and say so.
 - `pro` / `normal` accept the same source and target (re-dub only) and require an `mp4` / `mov` / `webm` / `mkv` video.
 
+## Translation context
+
+Use `backgroundKnowledge` to explain character relationships or specify translations for names and terms. Both multipart and JSON accept this optional string. Use either `backgroundKnowledge` or `background_knowledge`, never both. Omit it or leave it empty for the usual translation.
+
+Set `model` to `normal` or `pro`. Omitting `model` selects `podcast`, which rejects nonempty context with HTTP 400.
+
+The combined limit is 1,000 CJK characters and other words. Each CJK ideograph, kana or Hangul syllable counts once. Other consecutive letters and digits count as one word. Raw input is limited to 8,000 UTF-16 code units, with an additional limit of 2,000 Unicode code points for Pro. Overlong requests return HTTP 400.
+
+Set `VIDEO_TRANSLATE_SERVICE_API_KEY` in your environment and replace `input.mp4` with your video. This example requests English subtitles and asks the translator to use *Iris* for 小雨 and *Project Aurora* for 星河计划. Change `model=normal` to `model=pro` to keep the original voice.
+
+```bash
+curl -X POST "https://audiox-api-global.luoji.cn/video-trans/orchestrate" \
+  -H "Authorization: Bearer ${VIDEO_TRANSLATE_SERVICE_API_KEY}" \
+  -F "video=@input.mp4" -F "model=normal" \
+  -F "sourceLanguage=zh" -F "targetLanguage=en" -F "show=true" \
+  --form-string 'backgroundKnowledge=小雨是人名，统一译为 Iris。星河计划统一译为 Project Aurora。'
+```
+
+Use the returned `job_id` to [poll for the video](references/api-contract.md#get-video-transjobsjob_id). For a public video URL, see the [JSON example](references/api-contract.md#translation-context).
+
 ## Languages
 
 Always convert language names to ISO 639-1 codes: `zh`, `en`, `ko`, `ja`, `fr`, `ru`, `es`, `de`, `th`, `vi`, `lo`.

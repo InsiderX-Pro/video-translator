@@ -46,6 +46,7 @@ metadata:
 - 可选：`targetLanguage` / `target_language`（目标语言，默认 `en`）
 - 可选：`sourceLanguage` / `source_language`（源语言，不传时按模型和目标语言推断）
 - 可选：`show`（是否显示字幕，布尔值，默认 `false`）
+- 可选：`backgroundKnowledge`（仅 `normal` / `pro`，可用别名 `background_knowledge`）。用户提供人物背景、专名或术语表时，将其作为文本传入。默认 `podcast` 不支持非空背景，需先明确使用 Normal 或 Pro。长度限制和示例见 [接口契约](references/api-contract.md#translation-context)。
 - 可选：`bilingual`（是否双语字幕，布尔值，默认 `false`）
 
 ## 模型规则（必须遵守）
@@ -91,7 +92,7 @@ metadata:
 ## 接口调用方式
 
 1. 健康检查：`GET /video-trans/health`
-2. 提交任务：`POST /video-trans/orchestrate`（带 `model`、`sourceLanguage`、`targetLanguage`、`show`、`bilingual`）
+2. 提交任务：`POST /video-trans/orchestrate`（带 `model`、`sourceLanguage`、`targetLanguage`、`show`、`bilingual`，有背景知识时按模型传 `backgroundKnowledge`）
 3. 从响应获取 `job_id`
 4. 轮询任务：`GET /video-trans/jobs/{job_id}`
 5. 直到 `status` 为 `succeeded` 或 `failed`

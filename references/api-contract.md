@@ -46,6 +46,7 @@ Request body:
   - field `targetLanguage` or `target_language`: see language rules
   - field `show`: boolean, default `false`
   - field `bilingual`: boolean, default `false`
+  - field `backgroundKnowledge` or `background_knowledge`: optional [translation context](#translation-context) for Normal and Pro
 
 Models:
 
@@ -70,6 +71,41 @@ Language rules (ISO 639-1 codes; the server validates them and returns `400` wit
 Subtitle defaults are `show=false` and `bilingual=false`.
 
 Input limits enforced by the service: 300 MB and 5 minutes per video.
+
+### Translation context
+
+Use `backgroundKnowledge` to explain character relationships or specify translations for names and terms. Both multipart and JSON accept this optional string. Use either `backgroundKnowledge` or `background_knowledge`, never both. Omit it or leave it empty for the usual translation.
+
+Set `model` to `normal` or `pro`. Omitting `model` selects `podcast`, which rejects nonempty context with HTTP 400.
+
+The combined limit is 1,000 CJK characters and other words. Each CJK ideograph, kana or Hangul syllable counts once. Other consecutive letters and digits count as one word. Raw input is limited to 8,000 UTF-16 code units, with an additional limit of 2,000 Unicode code points for Pro. Overlong requests return HTTP 400.
+
+For a local file, use `--form-string` to send the note as literal text.
+
+```bash
+curl -X POST "https://audiox-api-global.luoji.cn/video-trans/orchestrate" \
+  -H "Authorization: Bearer ${VIDEO_TRANSLATE_SERVICE_API_KEY}" \
+  -F "video=@input.mp4" -F "model=normal" \
+  -F "sourceLanguage=zh" -F "targetLanguage=en" -F "show=true" \
+  --form-string 'backgroundKnowledge=小雨是人名，统一译为 Iris。星河计划统一译为 Project Aurora。'
+```
+
+For a public URL, send this body to the same endpoint with `Content-Type: application/json` and the same Bearer header. Replace the example URL with your own. This example uses the snake_case alias and Pro.
+
+```json
+{
+  "video_url": "https://example.com/input.mp4",
+  "model": "pro",
+  "sourceLanguage": "zh",
+  "targetLanguage": "en",
+  "show": true,
+  "background_knowledge": "Translate 小雨 as Iris and 星河计划 as Project Aurora."
+}
+```
+
+Context guides translation. The separate `show` flag controls whether subtitles are burned into the exported video. For bilingual subtitles, also set `bilingual=true`.
+
+### Submission result
 
 Submit response (`200`):
 
